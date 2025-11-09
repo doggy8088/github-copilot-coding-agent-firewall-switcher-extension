@@ -50,3 +50,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     registerContentScripts(message.githubUsername);
   }
 });
+
+chrome.action.onClicked.addListener(() => {
+  chrome.runtime.openOptionsPage();
+});

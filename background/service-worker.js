@@ -1,45 +1,52 @@
-const DEFAULT_URL = "https://notebooklm.google.com/";
-
-chrome.action.onClicked.addListener((tab) => {
-  chrome.tabs.create({ url: DEFAULT_URL });
+// 安裝時開啟選項頁面
+chrome.runtime.onInstalled.addListener(async (details) => {
+  if (details.reason === "install") {
+    // 首次安裝時開啟選項頁面
+    chrome.runtime.openOptionsPage();
+  } else if (details.reason === "update") {
+    // 更新時重新註冊內容腳本
+    const result = await chrome.storage.local.get(["githubUsername"]);
+    if (result.githubUsername) {
+      await registerContentScripts(result.githubUsername);
+    }
+  }
 });
 
-chrome.runtime.onInstalled.addListener(() => {
+// 動態註冊內容腳本
+async function registerContentScripts(githubUsername) {
+  try {
+    // 先移除所有已註冊的內容腳本
+    const registeredScripts = await chrome.scripting.getRegisteredContentScripts();
+    if (registeredScripts.length > 0) {
+      const ids = registeredScripts.map(script => script.id);
+      await chrome.scripting.unregisterContentScripts({ ids });
+    }
 
-  // Set default context menu
-  // chrome.contextMenus.create({
-  //   id: "summaryUrl",
-  //   title: chrome.i18n.getMessage("summary_this_page"),
-  //   contexts: ["page", "selection"]
-  // });
+    // 如果使用者名稱為空，不註冊任何腳本
+    if (!githubUsername || githubUsername.trim() === "") {
+      console.log("GitHub username is empty, content scripts not registered");
+      return;
+    }
 
-  chrome.notifications.onClicked.addListener(function (notificationId) {
-    chrome.tabs.create({ url: DEFAULT_URL });
-  });
+    // 註冊新的內容腳本
+    await chrome.scripting.registerContentScripts([
+      {
+        id: "github-firewall-switcher",
+        matches: [`https://github.com/${githubUsername}/*`],
+        js: ["content/content-script.js"],
+        runAt: "document_idle"
+      }
+    ]);
 
-  // Initialize the default value of summaryPrompt
-  // chrome.storage.sync.set({ summaryPrompt: chrome.i18n.getMessage("default_summary_prompt") });
-});
-
-// chrome.contextMenus.onClicked.addListener((info, tab) => {
-//   var url = new URL(tab.url);
-//   var domain = url.hostname;
-
-//   if (false) {
-//     showNotification(chrome.i18n.getMessage("domain_excluded_notification", [domain]));
-//     return;
-//   }
-
-// });
-
-// This will notify Windows "Notification Center". If the user closes it, it will not be visible!
-// https://developer.chrome.com/docs/extensions/how-to/ui/notifications?hl=zh-tw
-// https://developer.chrome.com/docs/extensions/reference/api/notifications
-function showNotification(message, url) {
-  chrome.notifications.create(url, {
-    type: 'basic',
-    iconUrl: chrome.runtime.getURL('/assets/icons/icon128.png'),
-    title: chrome.i18n.getMessage("tool_name"),
-    message: message
-  });
+    console.log(`Content script registered for https://github.com/${githubUsername}/*`);
+  } catch (error) {
+    console.error("Error registering content scripts:", error);
+  }
 }
+
+// 監聽來自選項頁面的訊息
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.action === "updateContentScripts") {
+    registerContentScripts(message.githubUsername);
+  }
+});

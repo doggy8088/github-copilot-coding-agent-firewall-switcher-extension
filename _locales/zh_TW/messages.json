@@ -1,11 +1,32 @@
 {
     "tool_name": {
-        "message": "Felo Search 萬能工具箱"
+        "message": "GitHub Copilot Coding Agent 防火牆切換器"
     },
     "tool_description": {
-        "message": "提升 Felo Search 網站的使用體驗，提供快速鍵與快速開啟 Felo Search 網站的按鈕。"
+        "message": "在 GitHub 儲存庫頁面上加入一個切換按鈕，可以快速切換 GitHub Copilot Coding Agent 防火牆的開啟與關閉狀態。"
     },
     "tool_author": {
         "message": "Will 保哥"
+    },
+    "options_title": {
+        "message": "選項設定"
+    },
+    "options_github_username_label": {
+        "message": "GitHub 使用者名稱"
+    },
+    "options_github_username_hint": {
+        "message": "請輸入您的 GitHub 使用者名稱。此擴充功能只會在您的儲存庫頁面上運作。"
+    },
+    "options_save_button": {
+        "message": "儲存"
+    },
+    "options_reset_button": {
+        "message": "重設"
+    },
+    "options_saved": {
+        "message": "設定已儲存"
+    },
+    "options_reset": {
+        "message": "設定已重設"
     }
 }

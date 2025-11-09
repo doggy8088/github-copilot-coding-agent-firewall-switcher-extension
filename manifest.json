@@ -22,23 +22,12 @@
     "48": "assets/icons/icon48.png",
     "128": "assets/icons/icon128.png"
   },
-  "content_scripts": [
-    {
-      "js": [
-        "content/content-script.js"
-      ],
-      "matches": [
-        "https://notebooklm.google.com/*"
-      ]
-    }
-  ],
   "host_permissions": [
-    "https://notebooklm.google.com/*"
+    "https://github.com/*/*"
   ],
   "permissions": [
-    "notifications",
-    "contextMenus",
-    "activeTab",
-    "storage"
+    "storage",
+    "scripting",
+    "tabs"
   ]
 }

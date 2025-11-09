@@ -1,0 +1,44 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_tool_name__",
+  "description": "__MSG_tool_description__",
+  "author": "__MSG_tool_author__",
+  "version": "0.1.0",
+  "default_locale": "zh_TW",
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
+  "options_page": "options/options.html",
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "assets/icons/icon16.png",
+      "48": "assets/icons/icon48.png",
+      "128": "assets/icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "assets/icons/icon16.png",
+    "48": "assets/icons/icon48.png",
+    "128": "assets/icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "js": [
+        "content/content-script.js"
+      ],
+      "matches": [
+        "https://notebooklm.google.com/*"
+      ]
+    }
+  ],
+  "host_permissions": [
+    "https://notebooklm.google.com/*"
+  ],
+  "permissions": [
+    "notifications",
+    "contextMenus",
+    "activeTab",
+    "storage"
+  ]
+}

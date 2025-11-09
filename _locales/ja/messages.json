@@ -1,11 +1,32 @@
 {
   "tool_name": {
-    "message": "Felo Search ツールキット"
+    "message": "GitHub Copilot Coding Agent ファイアウォールスイッチャー"
   },
   "tool_description": {
-    "message": "Felo Search ウェブサイトのショートカットやクイックアクセスボタンで、Felo Searchの使用体験を向上させます。"
+    "message": "GitHubリポジトリページにトグルボタンを追加し、GitHub Copilot Coding Agentファイアウォールのオン/オフを素早く切り替えることができます。"
   },
   "tool_author": {
     "message": "Will Huang"
+  },
+  "options_title": {
+    "message": "オプション設定"
+  },
+  "options_github_username_label": {
+    "message": "GitHubユーザー名"
+  },
+  "options_github_username_hint": {
+    "message": "GitHubユーザー名を入力してください。この拡張機能はあなたのリポジトリページでのみ動作します。"
+  },
+  "options_save_button": {
+    "message": "保存"
+  },
+  "options_reset_button": {
+    "message": "リセット"
+  },
+  "options_saved": {
+    "message": "設定が保存されました"
+  },
+  "options_reset": {
+    "message": "設定がリセットされました"
   }
 }

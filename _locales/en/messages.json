@@ -1,11 +1,32 @@
 {
   "tool_name": {
-    "message": "Felo Search Toolkit"
+    "message": "GitHub Copilot Coding Agent Firewall Switcher"
   },
   "tool_description": {
-    "message": "Enhances your Felo Search experience with shortcuts and quick access buttons for the Felo Search website."
+    "message": "Add a toggle button on GitHub repository pages to quickly switch GitHub Copilot Coding Agent firewall on and off."
   },
   "tool_author": {
     "message": "Will Huang"
+  },
+  "options_title": {
+    "message": "Options"
+  },
+  "options_github_username_label": {
+    "message": "GitHub Username"
+  },
+  "options_github_username_hint": {
+    "message": "Please enter your GitHub username. This extension will only work on your repository pages."
+  },
+  "options_save_button": {
+    "message": "Save"
+  },
+  "options_reset_button": {
+    "message": "Reset"
+  },
+  "options_saved": {
+    "message": "Settings saved"
+  },
+  "options_reset": {
+    "message": "Settings reset"
   }
 }

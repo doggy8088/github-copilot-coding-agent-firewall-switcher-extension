@@ -8,16 +8,19 @@
     <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
 </head>
 <body class="bg-gray-100 min-h-screen flex items-center justify-center p-6 text-lg">
-    <div class="w-4/5 bg-white rounded-lg shadow-lg p-8">
+    <div class="w-4/5 max-w-2xl bg-white rounded-lg shadow-lg p-8">
         <h1 class="text-3xl font-bold text-gray-800 mb-6 border-b pb-4" data-i18n="options_title">選項設定</h1>
 
         <div class="mb-6">
-            <label for="summaryPrompt" class="block text-gray-700 font-medium mb-2 text-xl" data-i18n="options_summary_prompt_label">摘要提示詞:</label>
-            <textarea
-                id="summaryPrompt"
+            <label for="githubUsername" class="block text-gray-700 font-medium mb-2 text-xl" data-i18n="options_github_username_label">GitHub 使用者名稱:</label>
+            <input
+                type="text"
+                id="githubUsername"
                 autofocus
+                placeholder="例如: doggy8088"
                 class="w-full border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 p-3 transition-all text-lg"
-                rows="6"></textarea>
+            />
+            <p class="mt-2 text-sm text-gray-600" data-i18n="options_github_username_hint">請輸入您的 GitHub 使用者名稱。此擴充功能只會在您的儲存庫頁面上運作。</p>
         </div>
 
         <div class="flex space-x-4">

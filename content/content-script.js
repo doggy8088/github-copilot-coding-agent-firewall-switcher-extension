@@ -1,10 +1,12 @@
 (function () {
     'use strict';
 
-    const verboseLoggingEnabled = true;
+    const verboseLoggingEnabled = false;
     const GITHUB_ORIGIN = "https://github.com";
     const FIREWALL_SETTINGS_PATH = "/settings/copilot/coding_agent";
     const FIREWALL_API_PATH = FIREWALL_SETTINGS_PATH + "/firewall";
+    const FIREWALL_CACHE_KEY = "firewallStatusCache";
+    const FIREWALL_CACHE_TTL = 60 * 1000; // 1 分鐘
     const APP_HEADER_NAV_SELECTOR = "header div.AppHeader-localBar nav ul";
     const FIREWALL_EMOJI = "🔥";
     const FIREWALL_TOOLTIP_TEXT = "切換防火牆";
@@ -83,6 +85,9 @@
             return;
         }
 
+        const repoSlug = getRepoSlug();
+        const firewallSettingsUrl = repoSlug ? buildRepoUrl(repoSlug, FIREWALL_SETTINGS_PATH) : `${GITHUB_ORIGIN}${FIREWALL_SETTINGS_PATH}`;
+
         const toggleMarkup = `
 <li>
   <div class="prc-ToggleSwitch-ToggleSwitch-E4lp0" data-status-label-position="start"><span
@@ -139,18 +144,29 @@
         const toggleSwitchContainer = querySelectorByClassPrefix(toggleLi, "div", "prc-ToggleSwitch-ToggleSwitch-");
 
         if (toggleSwitchContainer && !toggleSwitchContainer.querySelector(".swe-firewall-emoji")) {
-            const emojiSpan = document.createElement("span");
-            emojiSpan.className = "swe-firewall-emoji";
-            emojiSpan.textContent = FIREWALL_EMOJI;
-            emojiSpan.setAttribute("aria-hidden", "true");
-            emojiSpan.style.display = "inline-flex";
-            emojiSpan.style.alignItems = "center";
-            emojiSpan.style.justifyContent = "center";
-            emojiSpan.style.marginRight = "4px";
-            emojiSpan.style.fontSize = "16px";
+            const emojiLink = document.createElement("a");
+            emojiLink.className = "swe-firewall-emoji";
+            emojiLink.href = firewallSettingsUrl;
+            emojiLink.textContent = FIREWALL_EMOJI;
+            emojiLink.style.display = "inline-flex";
+            emojiLink.style.alignItems = "center";
+            emojiLink.style.justifyContent = "center";
+            emojiLink.style.marginRight = "4px";
+            emojiLink.style.fontSize = "16px";
+            emojiLink.style.textDecoration = "none";
+            emojiLink.style.cursor = "pointer";
+            emojiLink.setAttribute("aria-label", FIREWALL_TOOLTIP_TEXT);
 
-            toggleSwitchContainer.insertBefore(emojiSpan, button);
-            verboseLog("已在切換按鈕旁加入防火牆 Emoji", { emoji: FIREWALL_EMOJI });
+            emojiLink.addEventListener("click", (event) => {
+                // 避免點擊連結時觸發切換按鈕
+                event.stopPropagation();
+            });
+
+            toggleSwitchContainer.insertBefore(emojiLink, button);
+            verboseLog("已在切換按鈕旁加入防火牆 Emoji", {
+                emoji: FIREWALL_EMOJI,
+                url: firewallSettingsUrl
+            });
         }
 
         const statusItems = toggleLi.querySelectorAll(".prc-ToggleSwitch-StatusTextItem-fvvXa");
@@ -261,6 +277,8 @@
 
                 verboseLog("防火牆狀態切換完成", { enabled: nextState });
 
+                setFirewallCache(nextState);
+
                 if (loadingLabel) {
                     loadingLabel.textContent = nextState ? "已開啟" : "已關閉";
                 }
@@ -366,13 +384,42 @@
         }
     }
 
+    function setFirewallCache(enabled) {
+        if (typeof chrome === "undefined" || !chrome.storage || !chrome.storage.local) {
+            return;
+        }
+
+        chrome.storage.local.set({
+            [FIREWALL_CACHE_KEY]: {
+                value: enabled,
+                timestamp: Date.now()
+            }
+        });
+    }
+
     async function retrieveCurrentFirewallSetting() {
-        verboseLog("呼叫 retrieveCurrentFirewallSetting");
+        // 使用 chrome.storage.local 快取防火牆狀態
+        const now = Date.now();
 
+        // 讀取快取
+        const cache = await new Promise(resolve => {
+            if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
+                chrome.storage.local.get([FIREWALL_CACHE_KEY], result => {
+                    resolve(result[FIREWALL_CACHE_KEY] || { value: null, timestamp: 0 });
+                });
+            } else {
+                resolve({ value: null, timestamp: 0 });
+            }
+        });
+
+        if (cache.value !== null && (now - cache.timestamp < FIREWALL_CACHE_TTL)) {
+            verboseLog("使用快取的防火牆狀態 (chrome.storage)", { cached: cache.value });
+            return cache.value;
+        }
+
+        verboseLog("呼叫 retrieveCurrentFirewallSetting (未命中快取)");
         const repo = getRepoSlug();
-
         verboseLog("解析目前儲存庫資訊", { repo });
-
         try {
             const response = await fetch(buildRepoUrl(repo, FIREWALL_SETTINGS_PATH), {
                 "headers": {
@@ -395,55 +442,41 @@
 
             if (!response.ok) {
                 const errorText = await response.text();
-
                 verboseLog("取得防火牆狀態頁面失敗", {
                     status: response.status,
                     statusText: response.statusText,
                     bodyPreview: errorText.slice(0, 200)
                 });
-
                 throw new Error("取得防火牆設定頁面失敗，HTTP 狀態碼：" + response.status);
             }
 
             const htmlText = await response.text();
-
             verboseLog("解析防火牆設定頁面 HTML");
-
             const parser = new DOMParser();
             const doc = parser.parseFromString(htmlText, "text/html");
-
             const layoutMain = doc.querySelector("div.Layout-main");
-
             if (!layoutMain) {
                 verboseLog("在回應中找不到 Layout-main 容器");
                 throw new Error("無法在防火牆設定頁面中找到 Layout-main 容器");
             }
-
             const enableHeading = layoutMain.querySelector("#sweagentd-firewall-ui-enable-label");
-
             if (!enableHeading) {
                 verboseLog("在 Layout-main 中找不到 Enable firewall 標題元素");
                 throw new Error("無法在防火牆設定頁面中找到 Enable firewall 標題");
             }
-
             const enableContainer = findClosestElementByClassPrefix(enableHeading, "Item-module__contents--");
-
             if (!enableContainer) {
                 verboseLog("找不到 Enable firewall 對應的容器元素");
                 throw new Error("無法找到 Enable firewall 對應容器");
             }
-
             const toggleButton = querySelectorByClassPrefix(enableContainer, "button", "prc-ToggleSwitch-SwitchButton-");
-
             if (!toggleButton) {
                 verboseLog("找不到 Enable firewall 對應的切換按鈕元素");
                 throw new Error("無法找到 Enable firewall 的切換按鈕");
             }
-
             const isEnabled = toggleButton.getAttribute("data-checked") === "true";
-
             verboseLog("已解析 Enable firewall 當前狀態", { isEnabled });
-
+            setFirewallCache(isEnabled);
             return isEnabled;
         } catch (error) {
             verboseLog("呼叫取得防火牆狀態 API 時發生錯誤", error);

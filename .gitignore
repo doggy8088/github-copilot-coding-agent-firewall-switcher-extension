@@ -129,4 +129,9 @@ dist
 .yarn/install-state.gz
 .pnp.*
 
+# Chrome Extension 發布套件
 *.zip
+Extension_*.zip
+
+# 開發文件（不發布到 Chrome Web Store）
+# docs/ 資料夾保留在 git 中，但不包含在發布套件

@@ -1,56 +1,30 @@
+/**
+ * Service Worker for GitHub Copilot Coding Agent Firewall Switcher
+ *
+ * 此 Service Worker 負責處理擴充功能的生命週期事件和使用者互動。
+ * 由於內容腳本已改為靜態宣告，不再需要動態註冊功能。
+ */
+
 // 安裝時開啟選項頁面
 chrome.runtime.onInstalled.addListener(async (details) => {
-  if (details.reason === "install") {
-    // 首次安裝時開啟選項頁面
-    chrome.runtime.openOptionsPage();
-  } else if (details.reason === "update") {
-    // 更新時重新註冊內容腳本
-    const result = await chrome.storage.local.get(["githubUsername"]);
-    if (result.githubUsername) {
-      await registerContentScripts(result.githubUsername);
-    }
-  }
-});
-
-// 動態註冊內容腳本
-async function registerContentScripts(githubUsername) {
   try {
-    // 先移除所有已註冊的內容腳本
-    const registeredScripts = await chrome.scripting.getRegisteredContentScripts();
-    if (registeredScripts.length > 0) {
-      const ids = registeredScripts.map(script => script.id);
-      await chrome.scripting.unregisterContentScripts({ ids });
+    if (details.reason === "install") {
+      // 首次安裝時開啟選項頁面
+      await chrome.runtime.openOptionsPage();
+      console.log("擴充功能已安裝，選項頁面已開啟");
+    } else if (details.reason === "update") {
+      console.log(`擴充功能已更新至版本 ${chrome.runtime.getManifest().version}`);
     }
-
-    // 如果使用者名稱為空，不註冊任何腳本
-    if (!githubUsername || githubUsername.trim() === "") {
-      console.log("GitHub username is empty, content scripts not registered");
-      return;
-    }
-
-    // 註冊新的內容腳本
-    await chrome.scripting.registerContentScripts([
-      {
-        id: "github-firewall-switcher",
-        matches: [`https://github.com/${githubUsername}/*`],
-        js: ["content/content-script.js"],
-        runAt: "document_idle"
-      }
-    ]);
-
-    console.log(`Content script registered for https://github.com/${githubUsername}/*`);
   } catch (error) {
-    console.error("Error registering content scripts:", error);
-  }
-}
-
-// 監聽來自選項頁面的訊息
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message.action === "updateContentScripts") {
-    registerContentScripts(message.githubUsername);
+    console.error("處理安裝事件時發生錯誤:", error);
   }
 });
 
-chrome.action.onClicked.addListener(() => {
-  chrome.runtime.openOptionsPage();
+// 點擊擴充功能圖示時開啟選項頁面
+chrome.action.onClicked.addListener(async () => {
+  try {
+    await chrome.runtime.openOptionsPage();
+  } catch (error) {
+    console.error("開啟選項頁面時發生錯誤:", error);
+  }
 });

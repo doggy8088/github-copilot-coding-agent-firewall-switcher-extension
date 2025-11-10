@@ -2,6 +2,32 @@
 
 Simply zip whole folder as a zip file and upload to [Chrome Web Store](https://chrome.google.com/webstore/devconsole/1493e0a9-a65c-4e31-aefb-d9f27e0d8026/nkeadnckjdandlphpaniomonofdhlanb/edit/package).
 
+## 發布套件說明
+
+打包時**只包含**以下資料夾與檔案，確保不會包含開發文件：
+
+### 包含的資料夾
+
+- `_locales/` - 多語系資料
+- `content/` - 內容腳本
+- `background/` - Service Worker
+- `assets/` - 圖示與資源
+- `options/` - 選項頁面
+- `popup/` - 彈出視窗（目前未使用）
+
+### 包含的檔案
+
+- `manifest.json` - 擴充功能設定
+- `README.md` - 說明文件
+- `CHANGELOG.md` - 變更記錄
+
+### 排除的資料夾（不發布）
+
+- ❌ `docs/` - 開發文件、程式碼審查報告
+- ❌ `.github/` - GitHub 設定、Copilot 指南
+- ❌ `.git/` - Git 版本控制
+- ❌ `node_modules/` - Node.js 相依套件（若有）
+
 ## 第一次要手動部署到[開發人員資訊主頁](https://chrome.google.com/webstore/devconsole/)
 
 ```sh

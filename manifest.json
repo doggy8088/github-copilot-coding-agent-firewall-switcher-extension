@@ -21,12 +21,17 @@
     "48": "assets/icons/icon48.png",
     "128": "assets/icons/icon128.png"
   },
+  "content_scripts": [
+    {
+      "matches": ["https://github.com/*/*"],
+      "js": ["content/content-script.js"],
+      "run_at": "document_idle"
+    }
+  ],
   "host_permissions": [
     "https://github.com/*/*"
   ],
   "permissions": [
-    "storage",
-    "scripting",
-    "activeTab"
+    "storage"
   ]
 }

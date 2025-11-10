@@ -289,7 +289,9 @@
 
                 if (currentPath === targetPath) {
                     verboseLog("目前位於防火牆設定頁面，將於切換後重新整理頁面", { currentPath });
-                    window.location.reload();
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1000);
                     return;
                 }
             } catch (error) {

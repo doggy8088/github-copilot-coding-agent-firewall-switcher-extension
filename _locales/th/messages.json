@@ -1,0 +1,32 @@
+{
+  "tool_name": {
+    "message": "GitHub Copilot Coding Agent Firewall Switcher"
+  },
+  "tool_description": {
+    "message": "เพิ่มปุ่มสลับบนหน้า GitHub repository เพื่อเปิดและปิดไฟร์วอลล์ของ GitHub Copilot Coding Agent ได้อย่างรวดเร็ว"
+  },
+  "tool_author": {
+    "message": "Will Huang"
+  },
+  "options_title": {
+    "message": "ตัวเลือก"
+  },
+  "options_github_username_label": {
+    "message": "ชื่อผู้ใช้ GitHub"
+  },
+  "options_github_username_hint": {
+    "message": "กรุณากรอกชื่อผู้ใช้ GitHub ของคุณ ส่วนขยายนี้จะทำงานเฉพาะบนหน้า repository ของคุณเท่านั้น"
+  },
+  "options_save_button": {
+    "message": "บันทึก"
+  },
+  "options_reset_button": {
+    "message": "รีเซ็ต"
+  },
+  "options_saved": {
+    "message": "บันทึกการตั้งค่าแล้ว"
+  },
+  "options_reset": {
+    "message": "รีเซ็ตการตั้งค่าแล้ว"
+  }
+}

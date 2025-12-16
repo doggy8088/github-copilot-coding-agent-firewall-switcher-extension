@@ -28,5 +28,8 @@
   },
   "options_reset": {
     "message": "รีเซ็ตการตั้งค่าแล้ว"
+  },
+  "options_github_username_placeholder": {
+    "message": "ตัวอย่าง: octocat"
   }
 }

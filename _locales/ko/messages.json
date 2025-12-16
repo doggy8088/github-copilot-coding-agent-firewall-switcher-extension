@@ -28,5 +28,8 @@
   },
   "options_reset": {
     "message": "설정이 재설정되었습니다"
+  },
+  "options_github_username_placeholder": {
+    "message": "예: octocat"
   }
 }

@@ -28,5 +28,8 @@
   },
   "options_reset": {
     "message": "Settings reset"
+  },
+  "options_github_username_placeholder": {
+    "message": "e.g., octocat"
   }
 }

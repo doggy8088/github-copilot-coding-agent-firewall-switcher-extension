@@ -28,5 +28,8 @@
     },
     "options_reset": {
         "message": "设置已重置"
+    },
+    "options_github_username_placeholder": {
+        "message": "例如: octocat"
     }
 }

@@ -26,6 +26,9 @@
      */
     async function initialize() {
         try {
+            // 從 localStorage 檢查是否啟用詳細記錄（若存在 'cca_verbose_log' key，則啟用）
+            updateVerboseLoggingFromLocalStorage();
+
             // 檢查是否應該在此頁面運作
             if (!await shouldRunOnThisPage()) {
                 verboseLog("不在設定的使用者儲存庫頁面，跳過初始化");
@@ -111,6 +114,20 @@
             return;
         }
         console.log("[GitHub Firewall Switch]", ...args);
+    }
+
+    /**
+     * 從 localStorage 讀取 cca_verbose_log key，若存在則啟用詳細記錄（presence 即啟用）
+     */
+    function updateVerboseLoggingFromLocalStorage() {
+        try {
+            if (typeof localStorage !== 'undefined' && localStorage.getItem('cca_verbose_log') !== null) {
+                CONFIG.VERBOSE_LOGGING = true;
+                verboseLog("從 localStorage 發現 cca_verbose_log，已啟用詳細記錄");
+            }
+        } catch (error) {
+            console.error("[GitHub Firewall Switch] 讀取 localStorage 時發生錯誤:", error);
+        }
     }
 
     /**
